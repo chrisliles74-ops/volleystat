@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VolleyStat</title>
+<style>
+body { font-family: system-ui; text-align:center; }
+button { font-size:18px; padding:14px; margin:6px; }
+.player { width:45%; }
+.active { background:#4caf50; color:white; }
+</style>
+</head>
+
+<body>
+<h2>VolleyStat</h2>
+<div id="rot">Rotation 1</div>
+
+<div id="players"></div>
+
+<div>
+<button onclick="stat('k')">Kill</button>
+<button onclick="stat('e')">Error</button>
+<button onclick="stat('a')">Ace</button>
+<button onclick="stat('s')">Serve Err</button>
+</div>
+
+<div>
+<button onclick="score(true)">+ Us</button>
+<button onclick="score(false)">+ Them</button>
+<button onclick="undo()">Undo</button>
+<button onclick="pdf()">PDF</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+let p=[
+{id:1,n:12,name:"Alex",k:0,e:0},
+{id:2,n:4,name:"Sam",k:0,e:0}
+];
+let sel=null,rot=1,serve=false,undoStack=[];
+
+function draw(){
+document.getElementById("rot").innerText="Rotation "+rot;
+document.getElementById("players").innerHTML=p.map(x=>
+`<button class="player ${sel==x.id?'active':''}"
+onclick="sel=${x.id};draw()">#${x.n} ${x.name}</button>`).join("");
+}
+function stat(t){
+if(!sel)return;
+undoStack.push(JSON.stringify(p));
+let x=p.find(z=>z.id==sel);
+if(t=="k")x.k++;
+if(t=="e")x.e++;
+if(t=="a"){}
+if(t=="s"){}
+}
+function score(us){
+undoStack.push(rot);
+if(us&&!serve){rot=rot%6+1;serve=true;}
+if(!us)serve=false;
+draw();
+}
+function undo(){
+let u=undoStack.pop();
+if(!u)return;
+if(typeof u=="string")p=JSON.parse(u); else rot=u;
+draw();
+}
+function pdf(){
+const {jsPDF}=window.jspdf;
+let d=new jsPDF({orientation:"landscape"});
+let y=20;
+p.forEach(x=>{d.text(`#${x.n} ${x.name} K:${x.k} E:${x.e}`,10,y);y+=10});
+d.save("match.pdf");
+}
+draw();
+</script>
+</body>
+</html>
